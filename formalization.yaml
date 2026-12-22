@@ -1,0 +1,68 @@
+version: v0.4
+project:
+  name: "Continuous quadratic separation and equal partition"
+  description: >-
+    A normalized continuous quadratic gap with a conserved late volume
+    admits a strict violation exactly when a subset of the resource masses
+    gives a positive scalar gap. For positive integer inputs, two additional
+    coordinates and a narrow threshold turn the full-box clipped trial into
+    an equal-partition test. The results are real inequalities and finite
+    equivalences for a specified parameter band. They do not formalize
+    Turing complexity or the approximation algorithm.
+  authors: ["Patrick S J Loughran"]
+  responsible_maintainers: ["Patrick S J Loughran"]
+  license: MIT
+classification:
+  arxiv: [math.OC, cs.DS]
+  msc2020: ["90C20", "90C27"]
+sources:
+  - title: "Two-Stage Online Quadratic Allocation with Recourse"
+    authors: ["Patrick S J Loughran"]
+    type: paper
+    relationship: formalizes
+    note: >-
+      Unpublished companion manuscript, Theorem 4, continuous envelope and
+      partition encoding. The formalized results and the manuscript were
+      developed together. The complete statement and its parameter
+      restrictions are given in the README and Challenge module.
+  - title: "Reducibility Among Combinatorial Problems"
+    authors: ["Richard M. Karp"]
+    type: paper
+    id: "https://doi.org/10.1007/978-1-4684-2001-2_9"
+    relationship: background
+    note: "The decision problem provides context. Its NP-completeness is not assumed in Lean."
+  - title: "A continuous knapsack problem with separable convex utilities"
+    type: paper
+    authors: ["Retsef Levi", "Georgia Perakis", "Gonzalo Romero"]
+    id: "https://doi.org/10.1016/j.orl.2014.06.007"
+    relationship: background
+    note: "Context for continuous optimization and discrete support selection."
+automation:
+  methods:
+    - method: agent
+      models: ["OpenAI Codex"]
+      prompting_notes: "Proof development, mathematical derivation, implementation and local verification."
+  notes: >-
+    The author directed the project. OpenAI agents contributed substantially
+    to mathematical reasoning, formal statements, proofs, tests and prose.
+    No human line-by-line verification is asserted.
+review:
+  status: agent-reviewed
+  notes: >-
+    Automated mathematical reviews and local Lean kernel checks. No journal
+    peer review or registry verification is claimed.
+status:
+  scope: "Normalized continuous separation and its equal-partition encoding."
+  sorry_count: 0
+  axioms: ["propext", "Classical.choice", "Quot.sound"]
+  main_results:
+    - declaration: Separation.exactSeparation
+      file: Solution.lean
+      sorry_count: 0
+      comparator_config: comparator.json
+    - declaration: Separation.liftedPartition
+      file: Solution.lean
+      sorry_count: 0
+      comparator_config: comparator.json
+fidelity:
+  divergences: "The real threshold band is a hypothesis. The rational bisection and complexity bounds remain informal. The clipped full-box response is a feasible trial and need not optimize at every input."
