@@ -22,7 +22,7 @@ sources:
     id: "https://doi.org/10.5281/zenodo.25558782"
     relationship: formalizes
     note: >-
-      Companion preprint v1.0.0, Theorem 4, continuous envelope and
+      Zenodo preprint v1.0.0 (2026-12-23), Theorem 4, continuous envelope and
       partition encoding. The formalized results and the manuscript were
       developed together. The complete statement and its parameter
       restrictions are given in the README and Challenge module.

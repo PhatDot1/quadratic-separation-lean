@@ -2,7 +2,7 @@
 
 Patrick S J Loughran · MIT · Lean 4.36.0
 
-This project isolates two mathematical steps of Theorem 4 of [Two-Stage Online Quadratic Allocation with Recourse](https://doi.org/10.5281/zenodo.25558782) (reserved DOI for v1.0.0). Solution.lean adapts the companion Hardness.lean to Lean's module system. Both were developed with the manuscript. This is the same proof in a registry layout.
+This project isolates two mathematical steps of Theorem 4 of [Two-Stage Online Quadratic Allocation with Recourse](https://doi.org/10.5281/zenodo.25558782) (Zenodo preprint v1.0.0, 23 December 2026). Solution.lean adapts the companion Hardness.lean to Lean's module system. Both were developed with the manuscript. This is the same proof in a registry layout.
 
 ## Why this result matters
 
