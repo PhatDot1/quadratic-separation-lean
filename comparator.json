@@ -3,7 +3,10 @@
   "solution_module": "Solution",
   "theorem_names": [
     "Separation.exactSeparation",
-    "Separation.liftedPartition"
+    "Separation.liftedPartition",
+    "Separation.rationalBand",
+    "Separation.primalBridge",
+    "Separation.primalPartition"
   ],
   "permitted_axioms": [
     "propext",

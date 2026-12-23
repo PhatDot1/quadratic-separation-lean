@@ -7,8 +7,8 @@ def main():
     c=Path('Challenge.lean').read_text(encoding='utf8')
     s=Path('Solution.lean').read_text(encoding='utf8')
     assert not re.search(r'\b(sorry|admit|axiom|unsafe)\b',s)
-    assert c.count('sorry')==2 and len(c.splitlines())<=1000
-    assert conf['theorem_names']==['Separation.exactSeparation','Separation.liftedPartition']
+    assert c.count('sorry')==5 and len(c.splitlines())<=1000
+    assert conf['theorem_names']==['Separation.exactSeparation', 'Separation.liftedPartition', 'Separation.rationalBand', 'Separation.primalBridge', 'Separation.primalPartition']
     assert all(x.startswith('module\n') for x in [c,s])
     with tempfile.TemporaryDirectory() as tmp:
         def check(file,*args):
@@ -21,12 +21,15 @@ def main():
         proof=proof.replace('namespace Separation','namespace Verification').replace('end Separation','end Verification')
         proof=proof.replace('sorry','exact Separation.exactSeparation R a hr ha total',1)
         proof=proof.replace('sorry','exact Separation.liftedPartition items B R positive bp total hr pos tiny',1)
+        proof=proof.replace('sorry','exact Separation.rationalBand B bp',1)
+        proof=proof.replace('sorry','exact Separation.primalBridge R a t x total ha hx',1)
+        proof=proof.replace('sorry','exact Separation.primalPartition items B positive bp total',1)
         for t in conf['theorem_names']: proof+='\n#print axioms '+t+'\n'
         src=Path(tmp)/'Check.lean'
         src.write_text(proof,encoding='utf8')
         os.environ['LEAN_PATH']=tmp+os.pathsep+os.environ.get('LEAN_PATH','')
         out=check(str(src))
-        assert out.count('depends on axioms')==2 and 'sorryAx' not in out
+        assert out.count('depends on axioms')==5 and 'sorryAx' not in out
         for line in out.splitlines():
             if 'depends on axioms' in line:
                 assert set(line.split('[')[1].split(']')[0].split(', '))==set(conf['permitted_axioms'])

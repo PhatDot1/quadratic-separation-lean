@@ -69,6 +69,38 @@ theorem liftedPartition (items : ι → ℕ) (B : ℕ) (R : ℝ)
   sorry
 
 
+theorem rationalBand (B : ℕ) (bp : 0 < B) :
+    ∃ r : ℚ, band r ∧ 0 < height r ∧ height r < 9/1250*(1/(20*(B:ℝ)))^2 := by
+  sorry
+
+def response (a x : ι → ℝ) (i : ι) :=
+  1/10+(avg a (clipD x)-clipD x i)/100
+
+def primal (R : ℝ) (a v x : ι → ℝ) :=
+  (9/10:ℝ)^2/3 - R*(1-avg a v)^2/3 +
+    ∑ i, a i*((response a x i+x i)^2 + 99*(response a x i-1/10)^2 - R*(v i+x i)^2)
+
+omit [DecidableEq ι] in
+theorem primalBridge (R : ℝ) (a t x : ι → ℝ) (total : ∑ i, a i = 1)
+    (ha : ∀ i, 0 ≤ a i) (hx : ∀ i, 0 ≤ x i) :
+    (∀ i, 0 ≤ response a x i) ∧ avg a (response a x) = 1/10 ∧
+    primal R a (fun i => t i-clipD x i) x = fullTrial R a t x := by
+  sorry
+
+def actualGap (R : ℝ) (a v x r : ι → ℝ) :=
+  (9/10:ℝ)^2/3 - R*(1-avg a v)^2/3 +
+    ∑ i, a i*((r i+x i)^2 + 99*(r i-1/10)^2 - R*(v i+x i)^2)
+
+theorem primalPartition (items : ι → ℕ) (B : ℕ)
+    (positive : ∀ i, 0 < items i) (bp : 0 < B) (total : ∑ i, items i=B) :
+    ∃ q : ℚ, band q ∧
+    let a := weights items B q
+    (∑ i, a i = 1) ∧ (∀ i, 0 < a i ∧ a i ≤ 1) ∧
+    ((∃ v x, (∀ i, 0 ≤ x i ∧ a i*x i ≤ 1 ∧ 0 ≤ v i) ∧ avg a v ≤ 1 ∧
+      ∀ r, (∀ i, 0 ≤ r i) → avg a r = 1/10 → 0 < actualGap q a v x r) ↔
+       ∃ S : Finset ι, 2*(∑ i ∈ S, items i)=B) := by
+  sorry
+
 end Separation
 end
 end

@@ -6,8 +6,8 @@ project:
     admits a strict violation exactly when a subset of the resource masses
     gives a positive scalar gap. For positive integer inputs, two additional
     coordinates and a narrow threshold turn the full-box clipped trial into
-    an equal-partition test. The results are real inequalities and finite
-    equivalences for a specified parameter band. They do not formalize
+    an equal-partition test. A rational threshold exists for every positive total. At this threshold
+    an equal partition is equivalent to a normalized primal violation against all responses. They do not formalize
     Turing complexity or the approximation algorithm.
   authors: ["Patrick S J Loughran"]
   responsible_maintainers: ["Patrick S J Loughran"]
@@ -67,5 +67,17 @@ status:
       file: Solution.lean
       sorry_count: 0
       comparator_config: comparator.json
+    - declaration: Separation.rationalBand
+      file: Solution.lean
+      sorry_count: 0
+      comparator_config: comparator.json
+    - declaration: Separation.primalBridge
+      file: Solution.lean
+      sorry_count: 0
+      comparator_config: comparator.json
+    - declaration: Separation.primalPartition
+      file: Solution.lean
+      sorry_count: 0
+      comparator_config: comparator.json
 fidelity:
-  divergences: "The real threshold band is a hypothesis. The rational bisection and complexity bounds remain informal. The clipped full-box response is a feasible trial and need not optimize at every input."
+  divergences: "The normalized primal theorem includes a rational witness. The change of physical units, optimal early spreading, bit complexity and algorithmic running time remain informal."

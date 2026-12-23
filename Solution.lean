@@ -538,6 +538,149 @@ theorem liftedPartition (items : ι → ℕ) (B : ℕ) (R : ℝ)
     exact H
 
 
+theorem rationalBand (B : ℕ) (bp : 0 < B) :
+    ∃ r : ℚ, band r ∧ 0 < height r ∧ height r < 9/1250*(1/(20*(B:ℝ)))^2 := by
+  have step (n : ℕ) : ∃ l u : ℚ, band l ∧ band u ∧ (l:ℝ) ≤ u ∧
+      0 < height l ∧ height u ≤ 0 ∧ ((n:ℝ)+1)*(u-(l:ℝ)) ≤ 1/1000 := by
+    induction n with
+    | zero =>
+      refine ⟨1122/1000,1123/1000,?_⟩
+      norm_num [band,height,center]
+    | succ n ih =>
+      obtain ⟨l,u,hl,hu,le,p,q,w⟩ := ih
+      let m := (l+u)/2
+      have e : (m:ℝ) = ((l:ℝ)+u)/2 := by simp [m]
+      have h : band m := ⟨by linarith [hl.1],by linarith [hu.2]⟩
+      have nn : 0 ≤ (n:ℝ) := by positivity
+      have nw := mul_nonneg nn (sub_nonneg.mpr le)
+      by_cases pos : 0 < height m
+      · refine ⟨m,u,h,hu,by linarith,pos,q,?_⟩
+        rw [Nat.cast_succ,e]
+        linarith
+      · refine ⟨l,m,hl,h,by linarith,p,le_of_not_gt pos,?_⟩
+        rw [Nat.cast_succ,e]
+        linarith
+  obtain ⟨l,u,hl,hu,le,p,q,w⟩ := step (100*B^2)
+  refine ⟨l,hl,p,?_⟩
+  push_cast at w
+  have h := (slope l u hl hu le).2
+  have b : 0 < (B:ℝ) := by exact_mod_cast bp
+  have z := mul_le_mul_of_nonneg_left (show height l ≤ 20/100*((u:ℝ)-l) by linarith)
+    (sq_nonneg (B:ℝ))
+  field_simp
+  linarith
+
+def response (a x : ι → ℝ) (i : ι) :=
+  1/10+(avg a (clipD x)-clipD x i)/100
+
+def primal (R : ℝ) (a v x : ι → ℝ) :=
+  (9/10:ℝ)^2/3 - R*(1-avg a v)^2/3 +
+    ∑ i, a i*((response a x i+x i)^2 + 99*(response a x i-1/10)^2 - R*(v i+x i)^2)
+
+omit [DecidableEq ι] in
+theorem primalBridge (R : ℝ) (a t x : ι → ℝ) (total : ∑ i, a i = 1)
+    (ha : ∀ i, 0 ≤ a i) (hx : ∀ i, 0 ≤ x i) :
+    (∀ i, 0 ≤ response a x i) ∧ avg a (response a x) = 1/10 ∧
+    primal R a (fun i => t i-clipD x i) x = fullTrial R a t x := by
+  have nn : 0 ≤ avg a (clipD x) :=
+    sum_nonneg fun i _ => mul_nonneg (ha i) (le_min (hx i) (by norm_num))
+  refine ⟨fun i => ?_,?_,?_⟩
+  · unfold response
+    linarith [show clipD x i ≤ 1 from min_le_right _ _]
+  · have e (i : ι) : a i * response a x i =
+        a i*(1/10+avg a (clipD x)/100) - a i*clipD x i/100 := by unfold response; ring
+    change (∑ i, a i * response a x i) = _
+    simp only [e,sum_sub_distrib,div_eq_mul_inv,← sum_mul,total]
+    unfold avg
+    ring
+  · have e (i : ι) : a i*((response a x i+x i)^2 + 99*(response a x i-1/10)^2 -
+          R*(t i-clipD x i+x i)^2) =
+        a i*(1/100+avg a (clipD x)/500+(avg a (clipD x))^2/100) + a i*clipD x i*(99/500) +
+        a i*(clipD x i)^2*(99/100) - a i*(t i)^2*R +
+        a i*correction R (response a x i) (t i-clipD x i) (x i) := by
+      unfold correction
+      change _ = _ + a i * (((response a x i+x i)^2-R*(t i-clipD x i+x i)^2) -
+        ((response a x i+clipD x i)^2-R*(t i-clipD x i+clipD x i)^2))
+      unfold response
+      ring
+    unfold primal fullTrial payoff obj
+    simp only [e,sum_add_distrib,sum_sub_distrib,← sum_mul,total]
+    unfold response avg sq
+    simp only [mul_sub,sum_sub_distrib]
+    ring
+
+def actualGap (R : ℝ) (a v x r : ι → ℝ) :=
+  (9/10:ℝ)^2/3 - R*(1-avg a v)^2/3 +
+    ∑ i, a i*((r i+x i)^2 + 99*(r i-1/10)^2 - R*(v i+x i)^2)
+
+theorem primalPartition (items : ι → ℕ) (B : ℕ)
+    (positive : ∀ i, 0 < items i) (bp : 0 < B) (total : ∑ i, items i=B) :
+    ∃ q : ℚ, band q ∧
+    let a := weights items B q
+    (∑ i, a i = 1) ∧ (∀ i, 0 < a i ∧ a i ≤ 1) ∧
+    ((∃ v x, (∀ i, 0 ≤ x i ∧ a i*x i ≤ 1 ∧ 0 ≤ v i) ∧ avg a v ≤ 1 ∧
+      ∀ r, (∀ i, 0 ≤ r i) → avg a r = 1/10 → 0 < actualGap q a v x r) ↔
+       ∃ S : Finset ι, 2*(∑ i ∈ S, items i)=B) := by
+  obtain ⟨q,hr,pos,tiny⟩ := rationalBand B bp
+  let a := weights items B q
+  have b : 0 < (B:ℝ) := by exact_mod_cast bp
+  have probs : ∑ i, a i = 1 := by
+    unfold a
+    rw [Fintype.sum_sum_type,Fintype.sum_bool]
+    simp only [weights,div_eq_mul_inv,← sum_mul,← Nat.cast_sum,total]
+    field_simp
+    ring
+  obtain ⟨bounds,iff⟩ := liftedPartition items B q positive bp total hr pos tiny
+  have ha (i) : 0 ≤ a i := (bounds i).1.le
+  refine ⟨q,hr,probs,bounds,?_,?_⟩
+  · rintro ⟨v,x,X,V,H⟩
+    let t := fun i => v i + clipD x i
+    obtain ⟨nn,m,e⟩ := primalBridge q a t x probs ha (fun i => (X i).1)
+    have eq : (fun i => t i - clipD x i) = v := by funext i; simp [t]
+    rw [eq] at e
+    apply iff.mp
+    refine ⟨t,x,fun i => ⟨(X i).1,(X i).2.1,le_add_of_nonneg_left (X i).2.2⟩,?_,?_⟩
+    · change avg a t - avg a (clipD x) ≤ 1
+      unfold avg t
+      simp only [mul_add,sum_add_distrib,add_sub_cancel_right]
+      exact V
+    · rw [← e]
+      exact H _ nn m
+  · intro part
+    obtain ⟨t,x,X,T,H⟩ := (partitionIff items B q bp total hr pos tiny).mpr part
+    have clip : clipD x = x := funext (fun i => min_eq_left (X i).2.2)
+    let v := fun i => t i - x i
+    refine ⟨v,x,fun i => ⟨(X i).1,(mul_le_of_le_one_right (ha i) (X i).2.2).trans
+      (bounds i).2,sub_nonneg.mpr (X i).2.1⟩,?_,?_⟩
+    · unfold avg v
+      simp only [mul_sub,sum_sub_distrib]
+      exact T
+    intro r _ mr
+    obtain ⟨_,m,e⟩ := primalBridge q a t x probs ha (fun i => (X i).1)
+    have zero (i) (s u : ℝ) : correction q s u (x i) = 0 := by
+      unfold correction
+      rw [min_eq_left (X i).2.2,sub_self]
+    unfold fullTrial at e
+    rw [clip] at e
+    simp only [zero,mul_zero,sum_const_zero,add_zero] at e
+    have good : 0 < primal q a v x := e.symm ▸ H
+    apply good.trans_le
+    unfold primal actualGap
+    apply add_le_add_right
+    let c := 1/5 + 2*avg a x
+    have z : ∑ i, (a i*r i*c - a i*response a x i*c) = 0 := by
+      rw [sum_sub_distrib,← sum_mul,← sum_mul]
+      change avg a r*c - avg a (response a x)*c = _
+      rw [mr,m,sub_self]
+    conv_lhs => rw [← add_zero (∑ i, _), ← z, ← sum_add_distrib]
+    apply sum_le_sum
+    intro i _
+    have nonneg := mul_nonneg (ha i) (sq_nonneg (r i-response a x i))
+    unfold response at *
+    rw [clip] at nonneg ⊢
+    unfold c
+    linarith only [nonneg]
+
 end Separation
 end
 end
