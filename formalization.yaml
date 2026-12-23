@@ -19,12 +19,14 @@ sources:
   - title: "Two-Stage Online Quadratic Allocation with Recourse"
     authors: ["Patrick S J Loughran"]
     type: paper
+    id: "https://doi.org/10.5281/zenodo.25558782"
     relationship: formalizes
     note: >-
-      Unpublished companion manuscript, Theorem 4, continuous envelope and
+      Companion preprint v1.0.0, Theorem 4, continuous envelope and
       partition encoding. The formalized results and the manuscript were
       developed together. The complete statement and its parameter
       restrictions are given in the README and Challenge module.
+      Original Lean source: https://github.com/PhatDot1/quadratic-allocation-recourse/blob/b970bcb9bfd7afe2d346717b13292c5d48d94010/lean/Hardness.lean
   - title: "Reducibility Among Combinatorial Problems"
     authors: ["Richard M. Karp"]
     type: paper
@@ -49,7 +51,8 @@ automation:
 review:
   status: agent-reviewed
   notes: >-
-    Automated mathematical reviews and local Lean kernel checks. No journal
+    Automated mathematical reviews, local Lean checks and export-based Comparator
+    replay with independent kernels on Windows without Linux sandbox isolation. No journal
     peer review or registry verification is claimed.
 status:
   scope: "Normalized continuous separation and its equal-partition encoding."

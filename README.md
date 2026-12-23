@@ -2,7 +2,11 @@
 
 Patrick S J Loughran · MIT · Lean 4.36.0
 
-This project isolates two mathematical steps of Theorem 4 of *Two-Stage Online Quadratic Allocation with Recourse*. Solution.lean adapts the companion Hardness.lean to Lean's module system. Both were developed with the manuscript. This is the same proof in a registry layout.
+This project isolates two mathematical steps of Theorem 4 of [Two-Stage Online Quadratic Allocation with Recourse](https://doi.org/10.5281/zenodo.25558782) (reserved DOI for v1.0.0). Solution.lean adapts the companion Hardness.lean to Lean's module system. Both were developed with the manuscript. This is the same proof in a registry layout.
+
+## Why this result matters
+
+A continuous stress test appears to allow the adversary to divide mass freely. Here a strictly positive gap can be witnessed by a discrete support choice even though the original variables are real. This isolates the step connecting continuous recourse to subset selection for researchers in mathematical optimization and online algorithms. The [companion research project](https://github.com/PhatDot1/quadratic-allocation-recourse) contains the original Lean development in lean/Hardness.lean. This repository includes the entire proof needed for the two declarations.
 
 ## Statements
 
@@ -22,3 +26,5 @@ Completing the square after clearing the positive denominators confines a positi
 Use an existing Lean 4.36.0 installation and the compiled dependencies pinned in lake-manifest.json. Run `python -B check_local.py` from the root with LEAN_PATH pointing to all compiled dependency libraries. LEAN can specify the executable. With a populated Lake workspace use `lake env python -B check_local.py`.
 
 Challenge.lean intentionally contains two open statements. Solution.lean contains no holes. The local script checks the solutions against the challenge types by proof application and audits dependencies. Allowed axioms are propext, Classical.choice and Quot.sound. This test is distinct from running Comparator or a second kernel. The submission configuration selects both results. No registry acceptance is claimed.
+
+For a sandboxed verification on a compatible Linux system with bubblewrap and Lean 4.36.0, run `lake comparator --config=comparator.json --paranoid` from the project root. [Local audit](VERIFICATION.md) describes the separate Windows export checks and their limits.

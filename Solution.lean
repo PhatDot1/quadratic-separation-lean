@@ -13,12 +13,42 @@ open Finset
 noncomputable section
 namespace Separation
 
-
 def den (R f : ℝ) := R - 99/100 - f/100
+
 def gap (R f : ℝ) := 7/25 - R/(4-f) + f/(100*den R f)
+
 def center (R : ℝ) := (306/1000 - 27/100*R)/(9/625)
+
 def height (R : ℝ) := (28/25-R)*(R-99/100) + 9/1250*(center R)^2
+
 def band (R : ℝ) := 1122/1000 ≤ R ∧ R ≤ 1123/1000
+
+def obj (R T U m q : ℝ) :=
+  7/25 + m/5 + 99/100*q + m^2/100 - R*((1-T+m)^2/3 + U)
+
+variable {ι : Type} [Fintype ι] [DecidableEq ι]
+
+def avg (a x : ι → ℝ) := ∑ i, a i*x i
+
+def sq (a x : ι → ℝ) := ∑ i, a i*(x i)^2
+
+def payoff (R : ℝ) (a t d : ι → ℝ) := obj R (avg a t) (sq a t) (avg a d) (sq a d)
+
+def weights (items : ι → ℕ) (B : ℕ) (R : ℝ) : ι ⊕ Bool → ℝ
+  | .inl i => (items i:ℝ)/(10*B)
+  | .inr true => center R-1/20
+  | .inr false => 19/20-center R
+
+def clipD (x : ι → ℝ) (i : ι) := min (x i) 1
+
+def correction (R r V x : ℝ) :=
+  ((r+x)^2-R*(V+x)^2) - ((r+min x 1)^2-R*(V+min x 1)^2)
+
+def fullTrial (R : ℝ) (a t x : ι → ℝ) :=
+  payoff R a t (clipD x) + ∑ i, a i*correction R
+    (1/10+(avg a (clipD x)-clipD x i)/100) (t i-clipD x i) (x i)
+
+
 
 theorem window (R f : ℝ) (hr : band R) (_hf : 0 ≤ f) (hu : f ≤ 1) :
     0 < gap R f ↔ 9/1250*(f-center R)^2 < height R := by
@@ -173,8 +203,6 @@ theorem reduction {ι : Type} (items : ι → ℕ) (B : ℕ) (R : ℝ)
     exact ⟨S,i,j,z,l,u,by rw [g]; exact h⟩
 
 -- d is normalized demand, t is demand plus comparator late allocation.
-def obj (R T U m q : ℝ) :=
-  7/25 + m/5 + 99/100*q + m^2/100 - R*((1-T+m)^2/3 + U)
 
 theorem endpoint (R T U m q a x y : ℝ) (hr : band R)
     (ha : 0 ≤ a) (hu : a ≤ 1) (hx : 0 ≤ x) (hy : x ≤ y) :
@@ -194,10 +222,6 @@ theorem endpoint (R T U m q a x y : ℝ) (hr : band R)
   linarith only [mul_lt_mul_of_pos_left N px,
     mul_le_mul_of_nonneg_left P.le (sub_nonneg.mpr hy),mul_nonneg z (le_trans hx hy)]
 
-variable {ι : Type} [Fintype ι] [DecidableEq ι]
-def avg (a x : ι → ℝ) := ∑ i, a i*x i
-def sq (a x : ι → ℝ) := ∑ i, a i*(x i)^2
-def payoff (R : ℝ) (a t d : ι → ℝ) := obj R (avg a t) (sq a t) (avg a d) (sq a d)
 
 theorem setOne (a d : ι → ℝ) (i : ι) (x : ℝ) :
     avg a (Function.update d i x) = avg a d + a i*(x-d i) ∧
@@ -387,10 +411,6 @@ theorem exactSeparation (R : ℝ) (a : ι → ℝ) (hr : band R)
     obtain ⟨t,d,B,V,P⟩ := realize R a S hr ha total
     exact ⟨t,d,fun i => ⟨(B i).1,(B i).2.1,(B i).2.1.trans (B i).2.2⟩,V,P.symm ▸ H⟩
 
-def weights (items : ι → ℕ) (B : ℕ) (R : ℝ) : ι ⊕ Bool → ℝ
-  | .inl i => (items i:ℝ)/(10*B)
-  | .inr true => center R-1/20
-  | .inr false => 19/20-center R
 
 theorem packed (items : ι → ℕ) (B : ℕ) (R : ℝ) (S : Finset (ι ⊕ Bool)) :
     ∑ i ∈ S, weights items B R i =
@@ -455,12 +475,6 @@ theorem partitionIff (items : ι → ℕ) (B : ℕ) (R : ℝ)
 
 -- A feasible trial response chosen at the clipped vector. At inputs already
 -- in the cube this is the optimal response. t = clipped demand + offline late.
-def clipD (x : ι → ℝ) (i : ι) := min (x i) 1
-def correction (R r V x : ℝ) :=
-  ((r+x)^2-R*(V+x)^2) - ((r+min x 1)^2-R*(V+min x 1)^2)
-def fullTrial (R : ℝ) (a t x : ι → ℝ) :=
-  payoff R a t (clipD x) + ∑ i, a i*correction R
-    (1/10+(avg a (clipD x)-clipD x i)/100) (t i-clipD x i) (x i)
 
 theorem liftedPartition (items : ι → ℕ) (B : ℕ) (R : ℝ)
     (positive : ∀ i, 0 < items i) (bp : 0 < B) (total : ∑ i, items i=B)
