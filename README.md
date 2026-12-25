@@ -2,6 +2,8 @@
 
 Patrick S J Loughran · MIT · Lean 4.36.0
 
+[![Palomar](https://data.palomar-registry.org/badges/PALOMAR-2026-11-20-000003.svg)](https://palomar-registry.org/entry.html?id=PALOMAR-2026-11-20-000003)
+
 This project formalizes the mathematical reduction of Theorem 4 of [Two-Stage Online Quadratic Allocation with Recourse](https://doi.org/10.5281/zenodo.25558782) (Zenodo preprint v1.0.0, 23 December 2026). Solution.lean adapts the companion Hardness.lean to Lean's module system. Both were developed with the manuscript. The registry proof also supplies a rational witness and quantifies over all feasible responses.
 
 ## Why this result matters
